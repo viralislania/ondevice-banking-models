@@ -4,14 +4,22 @@ The models of record for [ondevice-banking](https://github.com/viralislania/onde
 repository so it stays small. Each zip holds one release folder of the code repository's `ml/artifacts/releases/`
 (git-ignored there); unzip it in that folder.
 
+## Getting them
+
+From the code repository, `flutter_app/banking_app/tool/fetch_models.sh [muril-reply|muril|single|all] [--checkpoints]`
+downloads the releases named in `tool/current_models.json` into `ml/artifacts/releases/` (a sparse clone of only the
+folders needed, every zip checked against `SHA256SUMS`); `tool/device_run.sh` runs it when a release is missing.
+`tool/sync_models.sh <profile>` then copies them into the app's `assets/`, and `flutter run` builds with them.
+
 ## On-device models (`releases/`)
 
-What the app bundles (`flutter_app/banking_app/tool/sync_models.sh` copies them from `ml/artifacts/releases/`).
+What the app bundles: `flutter_app/banking_app/tool/sync_models.sh` copies them from `ml/artifacts/releases/` and checks
+every file against the release's hashes, with no Python.
 
 | zip | model | inside | model file sha256 |
 |---|---|---|---|
 | `muril-nlu_v3_20261207.zip` | MuRIL NLU, round 11, schema v3, weight-only INT8 (data `data_v3_20261207`) | `model.tflite` and the files the app bundles | `model.tflite` `67d58f7695e09dc6afcdcc08e4a1bf4b8c67f6f5b7f86e7f10d579162f776f8f` |
-| `gemma270-reply_v3_20261204.zip` | Gemma 3 270M reply model v10, INT8, schema v3 rows (data `data_v3_20261204p1`) | `RELEASE.json`, `litertlm/model.litertlm` | `model.litertlm` `a87601c1d838a7798285b7a429ae2e1b4db51731813464498bf0acdba066229c` |
+| `gemma270-reply_v3_20261204.zip` | Gemma 3 270M reply model v10, INT8, schema v3 rows (data `data_v3_20261204p1`) | `RELEASE.json`, `litertlm/model.litertlm`, and the `manifest.json` and `gazetteer.json` the app bundles beside it | `model.litertlm` `a87601c1d838a7798285b7a429ae2e1b4db51731813464498bf0acdba066229c` |
 
 ```bash
 cd <code repo>/ml/artifacts/releases
@@ -36,6 +44,9 @@ cat gemma270-reply_v3_20261204-checkpoint.zip.part-* > gemma270-reply_v3_2026120
 shasum -a 256 -c SHA256SUMS
 cd <code repo>/ml/artifacts/releases && unzip <this repo>/checkpoints/muril-ckpt_v3_20261207.zip
 ```
+
+The reply checkpoint zip carries an older `RELEASE.json` (without the bundle files). Unzip it before the release zip,
+or unzip the release zip again afterwards, so the folder keeps the release's own `RELEASE.json`.
 
 `releases/SHA256SUMS` and `checkpoints/SHA256SUMS` hash the whole zips. Both models are `releasable: false`; what each
 scored is in the code repository's `docs/markdown/02-architecture/model-of-record.md`.
