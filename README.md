@@ -1,0 +1,44 @@
+# ondevice-banking models
+
+The models of record for [ondevice-banking](https://github.com/viralislania/ondevice-banking), kept out of the code
+repository so it stays small. Each zip holds one release folder of the code repository's `ml/artifacts/releases/`
+(git-ignored there); unzip it in that folder.
+
+## On-device models (`releases/`)
+
+What the app bundles (`flutter_app/banking_app/tool/sync_models.sh` copies them from `ml/artifacts/releases/`).
+
+| zip | model | inside | model file sha256 |
+|---|---|---|---|
+| `muril-nlu_v3_20261207.zip` | MuRIL NLU, round 11, schema v3, weight-only INT8 (data `data_v3_20261207`) | `model.tflite` and the files the app bundles | `model.tflite` `67d58f7695e09dc6afcdcc08e4a1bf4b8c67f6f5b7f86e7f10d579162f776f8f` |
+| `gemma270-reply_v3_20261204.zip` | Gemma 3 270M reply model v10, INT8, schema v3 rows (data `data_v3_20261204p1`) | `RELEASE.json`, `litertlm/model.litertlm` | `model.litertlm` `a87601c1d838a7798285b7a429ae2e1b4db51731813464498bf0acdba066229c` |
+
+```bash
+cd <code repo>/ml/artifacts/releases
+unzip <this repo>/releases/muril-nlu_v3_20261207.zip
+unzip <this repo>/releases/gemma270-reply_v3_20261204.zip
+```
+
+## Training checkpoints (`checkpoints/`)
+
+The weights the on-device models were exported from, for re-export, evaluation or fine-tuning. GitHub refuses files
+over 100 MB, so each zip is split into 95 MB parts; join them with `cat` and check the hash before unzipping.
+
+| zip | what | inside |
+|---|---|---|
+| `muril-ckpt_v3_20261207.zip` | MuRIL round 11, run `20261206T110322Z-s20261112` | `muril-ckpt_v3_20261207/`: `model.safetensors`, `config.yaml`, `heads.json`, `run.json`, `metrics.jsonl`, `RELEASE.json`, `eval/` reports |
+| `gemma270-reply_v3_20261204-checkpoint.zip` | Gemma 3 270M reply v10, seed 20261010 | `gemma270-reply_v3_20261204/RELEASE.json` and `checkpoint_run/` (`checkpoint/model.safetensors`, tokenizer, configs, `run.json`) |
+
+```bash
+cd checkpoints
+cat muril-ckpt_v3_20261207.zip.part-* > muril-ckpt_v3_20261207.zip
+cat gemma270-reply_v3_20261204-checkpoint.zip.part-* > gemma270-reply_v3_20261204-checkpoint.zip
+shasum -a 256 -c SHA256SUMS
+cd <code repo>/ml/artifacts/releases && unzip <this repo>/checkpoints/muril-ckpt_v3_20261207.zip
+```
+
+`releases/SHA256SUMS` and `checkpoints/SHA256SUMS` hash the whole zips. Both models are `releasable: false`; what each
+scored is in the code repository's `docs/markdown/02-architecture/model-of-record.md`.
+
+When a model of record changes, add its zips here in the same step as the code repository records it, and remove the old
+ones once the app no longer loads them.
